@@ -1,0 +1,9 @@
+pub fn Page(ctx: zx.PageContext) zx.Component {
+    return (
+        <main @allocator={ctx.arena}>
+        </main>
+    );
+}
+var counter: u64 = 0;
+
+const zx = @import("zx");

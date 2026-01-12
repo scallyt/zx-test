@@ -1,0 +1,17 @@
+.{
+    .name = .zx_site,
+    .version = "0.0.0",
+    .fingerprint = 0xc04151551dc3c31d,
+    .minimum_zig_version = "0.15.2",
+    .dependencies = .{
+        .zx = .{
+            .url = "git+https://github.com/nurulhudaapon/zx.git#d75c18a515011c6215050b9f32e81fc58336d6d9",
+            .hash = "zx-0.1.0-dev.562-8okzKhsXggB2PML6Xw3QUW8x5gilmCRsq37oGG7qb5sq",
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+    },
+}
