@@ -1,3 +1,5 @@
-pub fn get_about_zx() []const u8 {
-    return "ZX is a framework for building web applications with Zig.";
-}
+pub const DB = @import("./db/db.zig").DB;
+
+pub var db: DB = undefined;
+
+pub const models = @import("./db/models.zig");

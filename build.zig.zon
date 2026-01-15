@@ -4,9 +4,13 @@
     .fingerprint = 0xc04151551dc3c31d,
     .minimum_zig_version = "0.15.2",
     .dependencies = .{
+        .zqlite = .{
+            .url = "git+https://github.com/karlseguin/zqlite.zig?ref=master#b44ed5cdc64859b08446c246f307e65ebe2b2d9c",
+            .hash = "zqlite-0.0.0-RWLaY_y_mADh2LdbDrG_2HT2dBAcsAR8Jig_7-dOJd0B",
+        },
         .zx = .{
-            .url = "git+https://github.com/nurulhudaapon/zx.git#d75c18a515011c6215050b9f32e81fc58336d6d9",
-            .hash = "zx-0.1.0-dev.562-8okzKhsXggB2PML6Xw3QUW8x5gilmCRsq37oGG7qb5sq",
+            .url = "git+https://github.com/nurulhudaapon/zx.git#eb47a4b470955215cad9db7a4d03f0617ee9e325",
+            .hash = "zx-0.1.0-dev.589-8okzKkfNggDmF4A6VKEJ6kipzC3PuRvaLribqlTLMPJ4",
         },
     },
     .paths = .{

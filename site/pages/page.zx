@@ -1,6 +1,11 @@
 pub fn Page(ctx: zx.PageContext) zx.Component {
+    const token = ctx.request.cookies.get("session");
+    const email = ctx.request.cookies.get("X-Email");
+
     return (
         <main @allocator={ctx.arena}>
+            <p>Token: {token}</p>
+            <p>Email: {email}</p>
         </main>
     );
 }

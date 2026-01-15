@@ -1,20 +1,32 @@
-const FormEvent = struct {
-    payload: struct {
-        username: []const u8,
-        email: []const u8,
-        password: []const u8,
-    }
-};
+pub fn Page(ctx: zx.PageContext) !zx.Component {
+    // const allocator = ctx.arena;
 
-pub fn Page(ctx: zx.PageContext) zx.Component {
-    _ = ctx;
+    const rand = std.crypto.random;
+
+    if(ctx.request.method == .POST) {
+        const form = ctx.request.multiFormData();
+
+        const user: User = .{
+             .id = rand.int(u32),
+             .name = if(form.get("name")) |f| f.data else null,
+             .email = if(form.get("email")) |f| f.data else null,
+             .password = if(form.get("password")) |f| f.data else null,
+         };
+
+        //try root_mod.db.createUser(user); TODO: FIX
+        std.debug.print("id: {any}\n", .{user.id});
+        std.debug.print("name: {s}\n", .{user.name.?});
+        std.debug.print("email: {s}\n", .{user.email.?});
+        std.debug.print("password: {s}\n", .{user.password.?});
+    }
+
   return (
   <div>
     <h1>Auth</h1>
-    <form method="post">
+    <form method="POST" enctype="multipart/form-data">
         <div>
-            <label for="username">Name</label>
-                <input type="text" id="username" name="username" placeholder="Your username" />
+            <label for="name">Name</label>
+                <input type="text" name="name" id="name" placeholder="Your username" />
             </div>
             <div>
                 <label for="email">Email</label>
@@ -24,10 +36,17 @@ pub fn Page(ctx: zx.PageContext) zx.Component {
                 <label for="password">Password</label>
                 <input id="password" type="password" minlength="8" name="password" placeholder="Your Password"></input>
             </div>
-        <button type="submit">Send Message</button>
+        <button type="submit">Sign-Up</button>
     </form>
   </div>
 );
 }
 
+pub const options = zx.PageOptions{
+    .methods = &.{.POST},
+};
+
 const zx = @import("zx");
+const User = @import("root_mod").models.User;
+const root_mod = @import("root_mod");
+const std = @import("std");

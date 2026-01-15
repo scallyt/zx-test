@@ -2,8 +2,8 @@ const meta = @import("zx_meta").meta;
 const std = @import("std");
 const zx = @import("zx");
 const builtin = @import("builtin");
-
-const config = zx.App.Config{ .server = .{}, .meta = meta };
+const root_mod = @import("root_mod");
+const config = zx.Server(AppCtx).Config{ .server = .{ .port = 5588 } };
 
 pub fn main() !void {
     if (zx.platform == .browser) return;
@@ -12,12 +12,21 @@ pub fn main() !void {
     const allocator = gpa.allocator();
     defer _ = gpa.deinit();
 
-    const app = try zx.App.init(allocator, config);
-    defer app.deinit();
+    var app_ctx = AppCtx{ .port = 5588 };
 
-    app.info();
-    try app.start();
+    root_mod.db = try root_mod.DB.init();
+    defer root_mod.db.deinit();
+
+    const server = try zx.Server(*AppCtx).init(allocator, config, &app_ctx);
+    defer server.deinit();
+
+    server.info();
+    try server.start();
 }
+
+pub const AppCtx = struct {
+    port: u16,
+};
 
 var client = zx.Client.init(
     zx.client_allocator,
