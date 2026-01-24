@@ -9,6 +9,10 @@ pub const DB = struct {
     pub fn init() !Self {
         const flags = zqlite.OpenFlags.Create | zqlite.OpenFlags.ReadWrite;
         const conn = try zqlite.open("/tmp/test.sqlite", flags);
+
+        try conn.exec("PRAGMA busy_timeout = 5000", .{});
+        try conn.exec("PRAGMA journal_mode = WAL", .{});
+
         try createTables(conn);
         return Self{ .conn = conn };
     }
@@ -64,10 +68,18 @@ pub const DB = struct {
     }
 
     pub fn createSession(self: *Self, session: model.Session) !void {
-        try self.conn.exec(
+        var buf: [64]u8 = undefined;
+        const expires_str = std.fmt.bufPrint(&buf, "{d}", .{session.expires.?}) catch |err| {
+            std.debug.print("DB: Failed to format expires_at: {any}\n", .{err});
+            return err;
+        };
+        self.conn.exec(
             "INSERT INTO sessions (id, user_id, expires_at) VALUES (?1, ?2, ?3)",
-            .{ session.session_id, session.user_id, session.expires },
-        );
+            .{ session.session_id, session.user_id, expires_str },
+        ) catch |err| {
+            std.debug.print("DB: Failed to create session: {any}\n", .{err});
+            return err;
+        };
     }
 
     pub fn getSession(self: *Self, session_id: []const u8) !?model.Session {

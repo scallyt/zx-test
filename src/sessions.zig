@@ -32,20 +32,26 @@ const SessionError = error{
 };
 
 pub fn validateSession(db: *DB, session_id: []const u8) SessionError!void {
-    const ssession = db.getSession(session_id) catch {
+    const ssession_opt = db.getSession(session_id) catch {
         return SessionError.NotFound;
     };
 
-    if (ssession) |s| {
-        const now = zeit.instant(.{}) catch {
-            return SessionError.InvalidTimestamp;
-        };
+    const session = ssession_opt orelse return SessionError.NotFound;
 
-        const expiry_instant = zeit.instant(.{ .source = .{ .unix_nano = s.expires.? } }) catch return SessionError.InvalidTimestamp;
-        if (now.time().after(expiry_instant.time())) {
-            return SessionError.Expired;
+    if (session.session_id) |db_id| {
+        if (!std.mem.eql(u8, session_id, db_id)) {
+            return SessionError.NotFound;
         }
+    } else {
+        return SessionError.NotFound;
     }
 
-    return;
+    const now = zeit.instant(.{}) catch {
+        return SessionError.InvalidTimestamp;
+    };
+
+    const expiry_instant = zeit.instant(.{ .source = .{ .unix_nano = session.expires.? } }) catch return SessionError.InvalidTimestamp;
+    if (now.time().after(expiry_instant.time())) {
+        return SessionError.Expired;
+    }
 }
