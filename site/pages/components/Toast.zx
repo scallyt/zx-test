@@ -1,0 +1,28 @@
+pub const ToastType = enum {
+    success,
+    danger,
+    info,
+};
+
+pub const ToastProps = struct {
+    message: []const u8,
+    toast_type: ToastType = .info,
+};
+
+pub fn Toast(allocator: zx.Allocator, props: ToastProps) zx.Component {
+    return (
+    <div class="toast success" @allocator={allocator}>
+        {if (props.toast_type == .success) (
+            <span>{props.message}</span>
+        ) else if (props.toast_type == .danger) (
+            <span>{props.message}</span>
+        ) else (
+            <span>{props.message}</span>
+        )}
+    </div>
+);
+
+}
+
+const std = @import("std");
+const zx = @import("zx");

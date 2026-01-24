@@ -1,0 +1,110 @@
+pub fn Page(ctx: zx.PageContext) !zx.Component {
+    var toast_state: ?ToastState = null;
+
+    if (ctx.request.method == .POST) {
+        const form = ctx.request.multiFormData();
+
+        if (validate(form, &toast_state)) |data| {
+            const user_result = root_mod.db.getUser(data.email.?) catch |err| {
+                std.debug.print("Database Error: {any}\n", .{err});
+                toast_state = ToastState{
+                    .message = "User not found",
+                    .type = .danger,
+                };
+                return err;
+            };
+
+            std.debug.print("logged2\n", .{});
+
+            if (user_result) |usr| {
+                const session_token = try root_mod.sessions.createSession(ctx.allocator, &root_mod.db, usr.id.?);
+                defer ctx.allocator.free(session_token);
+                std.debug.print("Session: {any}\n", .{session_token});
+
+                ctx.response.setCookie("session", session_token, .{});
+                std.debug.print("Logged1\n", .{});
+                ctx.response.redirect("/", null);
+            } else {
+                toast_state = ToastState{
+                    .message = "Login failed",
+                    .type = .danger,
+                };
+            }
+        }
+    }
+
+    return (
+        <div class="auth-container" style="max-width: 400px; margin: 0 auto; margin-top: 50px;">
+            <div style="background: var(--surface-color); padding: 2rem; border-radius: 8px; border: 1px solid var(--border-color); box-shadow: 0 4px 6px rgba(0,0,0,0.3);">
+                <h1 style="text-align: center; margin-bottom: 2rem;">Sign In</h1>
+
+                {if (toast_state != null) (
+                    <Toast message={toast_state.?.message} toast_type={toast_state.?.type} />
+                ) else (
+                null
+            )}
+                <form method="POST" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <label for="email" style="font-weight: 600; color: var(--text-muted);">Email</label>
+                        <input type="email" id="email" name="email" placeholder="your@email.com" style="padding: 0.8rem; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-color);" />
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <label for="password" style="font-weight: 600; color: var(--text-muted);">Password</label>
+                        <input id="password" type="password" name="password" placeholder="Your Password" style="padding: 0.8rem; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-color);" />
+                    </div>
+                    <button type="submit" style="margin-top: 1rem; padding: 1rem;">Sign In</button>
+                </form>
+            </div>
+            <p style="text-align: center; margin-top: 1rem; color: var(--text-muted);">
+                Don't have an account? <a href="/sign-up">Sign up</a>
+            </p>
+        </div>
+    );
+}
+
+fn validate(form: zx.Request.MultiFormData, toast_state: *?ToastState) ?User {
+    const email = form.get("email") orelse {
+        toast_state.* = ToastState{
+            .message = "Email is required",
+            .type = .danger,
+        };
+        return null;
+    };
+    const password = form.get("password") orelse {
+        toast_state.* = ToastState{
+            .message = "Password is required",
+            .type = .danger,
+        };
+        return null;
+    };
+    if (email.data.len == 0 or password.data.len < 8) {
+        toast_state.* = ToastState{
+            .message = "Invalid form data (pwd < 8 chars)",
+            .type = .danger,
+        };
+        return null;
+    }
+
+    return User{
+        .email = email.data,
+        .password = password.data,
+        .id = null,
+        .name = null,
+    };
+}
+
+const ToastState = struct {
+    message: []const u8,
+    type: ToastType,
+};
+
+pub const options = zx.PageOptions{
+    .methods = &.{.POST},
+};
+
+const zx = @import("zx");
+const User = @import("root_mod").models.User;
+const root_mod = @import("root_mod");
+const std = @import("std");
+const Toast = @import("../components/Toast.zx").Toast;
+const ToastType = @import("../components/Toast.zx").ToastType;

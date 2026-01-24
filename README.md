@@ -1,10 +1,10 @@
-# Car renter & sale site
+Currently the project under CONSTRUCTION
 
-This site is for testin ZX.
+An example website using the ZX web framework.
 
-TODO:
-   [ ] DB setup
-   [ ] Auth
-   [ ] Home page
-   [ ] Car renting & selling
-   [ ] Messaging
+Features: auth(session based), user profile, car selling features, homepage, car renting, chat system
+
+this is an example project and for testing ZX.
+because of this there are thing that not made in it: proper validation, caching, SEO, proper error handling
+
+In the future that can be changed.

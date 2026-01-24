@@ -11,6 +11,11 @@ pub fn build(b: *std.Build) !void {
         .optimize = optimize,
     });
 
+    const zeit = b.dependency("zeit", .{
+        .target = target,
+        .optimize = optimize,
+    });
+
     // --- Root Module ---
     const mod = b.addModule("root_mod", .{
         .root_source_file = b.path("src/root.zig"),
@@ -19,6 +24,7 @@ pub fn build(b: *std.Build) !void {
     });
 
     mod.addImport("zqlite", zqlite.module("zqlite"));
+    mod.addImport("zeit", zeit.module("zeit"));
 
     // --- ZX Setup (sets up ZX, dependencies, executables and `serve` step) ---
     const site_exe = b.addExecutable(.{

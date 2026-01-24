@@ -12,6 +12,10 @@
             .url = "git+https://github.com/nurulhudaapon/zx.git#eb47a4b470955215cad9db7a4d03f0617ee9e325",
             .hash = "zx-0.1.0-dev.589-8okzKkfNggDmF4A6VKEJ6kipzC3PuRvaLribqlTLMPJ4",
         },
+        .zeit = .{
+            .url = "git+https://github.com/rockorager/zeit?ref=main#7ac64d72dbfb1a4ad549102e7d4e232a687d32d8",
+            .hash = "zeit-0.6.0-5I6bk36tAgATpSl9wjFmRPMqYN2Mn0JQHgIcRNcqDpJA",
+        },
     },
     .paths = .{
         "build.zig",

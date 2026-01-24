@@ -1,37 +1,154 @@
+:root {
+    --bg-color: #121212;
+    --surface-color: #1e1e1e;
+    --primary-color: #e74c3c; /* Sporty Red */
+    --accent-color: #3498db; /* Trusty Blue */
+    --text-color: #f5f5f5;
+    --text-muted: #aaaaaa;
+    --border-color: #333333;
+    --toast-success: #2ecc71;
+    --toast-error: #e74c3c;
+    --toast-info: #3498db;
+}
+
 body {
     margin: 0;
-    font-family: sans-serif;
-    font-size: 1.4rem;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 1rem;
     line-height: 1.6;
-    color: white;
-    background-color: black;
+    color: var(--text-color);
+    background-color: var(--bg-color);
     display: flex;
     flex-direction: column;
+    min-height: 100vh;
+}
+
+h1, h2, h3 {
+    margin: 0;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+header {
+    width: 100%;
+    padding: 1rem 2rem;
+    background-color: var(--surface-color);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
     align-items: center;
-    justify-content: center;
-    text-align: center;
-    height: 100vh;
+    box-sizing: border-box;
+}
+
+main {
+    flex: 1;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+    box-sizing: border-box;
 }
 
 a {
-    color: #ffffff;
-    font-size: 1rem;
+    color: var(--accent-color);
     text-decoration: none;
+    transition: color 0.2s;
+}
+
+a:hover {
+    color: var(--primary-color);
 }
 
 button {
-    padding: 2px;
-    min-width: 100px;
-    font-size: 0.8rem;
-    border-radius: 5px;
-    margin: 3px;
-    border: 1px solid #ffffff;
-    background-color: transparent;
-    color: #ffffff;
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: 4px;
+    border: none;
+    background-color: var(--primary-color);
+    color: white;
     cursor: pointer;
-    transition: all 0.3s ease;
-    &:hover {
-        background-color: #ffffff;
-        color: #000000;
+    transition: background-color 0.2s, transform 0.1s;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+button:hover {
+    background-color: #c0392b;
+    transform: translateY(-1px);
+}
+
+button.secondary {
+    background-color: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+}
+
+button.secondary:hover {
+    background-color: var(--surface-color);
+    border-color: var(--text-color);
+}
+
+/* Toast Container */
+#toast-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 1000;
+}
+
+/* Toast Item */
+.toast {
+    background-color: var(--surface-color);
+    color: var(--text-color);
+    padding: 1rem 1.5rem;
+    border-radius: 6px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    border-left: 4px solid var(--accent-color);
+    min-width: 250px;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: slideIn 0.3s forwards;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.toast.success { border-left-color: var(--toast-success); }
+.toast.danger { border-left-color: var(--toast-error); }
+.toast.info { border-left-color: var(--toast-info); }
+
+.toast-close {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0;
+    margin-left: 1rem;
+    min-width: auto;
+}
+
+.toast-close:hover {
+    color: var(--text-color);
+    background: none;
+    transform: none;
+}
+
+@keyframes slideIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeOut {
+    to {
+        opacity: 0;
+        transform: translateY(-20px);
     }
 }

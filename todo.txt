@@ -1,0 +1,4 @@
+Hash Password
+Create getUserBySession
+Sign-Up check if email already exist
+Request Validation

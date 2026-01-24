@@ -1,0 +1,11 @@
+pub fn Page(ctx: zx.PageContext) zx.Component {
+    const greeting = zx.Component{ .text = "Hello!" };
+
+    return (
+        <section @allocator={ctx.allocator}>
+            {greeting}
+        </section>
+    );
+}
+
+const zx = @import("zx");
